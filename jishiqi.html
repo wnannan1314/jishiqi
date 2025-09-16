@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>印刷与抄录用时情况测试分析</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .timer-column {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .timer-section {
+            background: linear-gradient(135deg, #e6f7ff, #ccf2ff);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .timer-section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .timer-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2575fc;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .timer-display {
+            font-size: 3rem;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+            color: #2575fc;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+            font-family: 'Courier New', monospace;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .timer-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-height: 44px;
+        }
+        
+        .timer-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+        }
+        
+        .start-btn {
+            background: #4cd964;
+            color: white;
+        }
+        
+        .record-btn {
+            background: #ffcc00;
+            color: white;
+        }
+        
+        .stop-btn {
+            background: #ff3b30;
+            color: white;
+        }
+        
+        .reset-btn {
+            background: #8e8e93;
+            color: white;
+        }
+        
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #fff3e0, #ffecb3);
+            border-radius: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        
+        .results-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ff9800;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .result-item {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 152, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .calculation-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .input-field {
+            flex: 1.2;
+            min-width: 200px;
+        }
+        
+        .input-field label {
+		    font-size：1.2px;
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2575fc;
+        }
+        
+        .input-field input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            min-height: 44px;
+        }
+        
+        .result-display {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            transition: all 0.5s ease;
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        }
+        
+        .result-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2575fc;
+            font-family: 'Courier New', monospace;
+        }
+        
+        /* 结果对比样式 */
+        .result-better {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9) !important;
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .result-worse {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2) !important;
+            box-shadow: 0 0 15px rgba(244, 67, 54, 0.4);
+        }
+        
+        .result-equal {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb) !important;
+            box-shadow: 0 0 15px rgba(33, 150, 243, 0.4);
+        }
+        
+        .comparison-text {
+            margin-top: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        
+        .better-text {
+            color: #2e7d32;
+        }
+        
+        .worse-text {
+            color: #c62828;
+        }
+        
+        .equal-text {
+            color: #1565c0;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .timer-display {
+                font-size: 2.5rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .timer-btn {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .timer-title {
+                font-size: 1.3rem;
+            }
+            
+            .result-text {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* 动画效果 */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes highlight {
+            0% { background-color: transparent; }
+            50% { background-color: #ffcc00; }
+            100% { background-color: transparent; }
+        }
+        
+        .highlight {
+            animation: highlight 1s ease;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            font-size: 1.2rem;
+            opacity: 1;
+        }
+        
+        .empty-space {
+            height: 160px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-stopwatch"></i> 印刷与抄录用时情况测试分析</h1>
+            <p class="description">印刷计时器和抄录计时器</p>
+        </header>
+        
+        <div class="main-content">
+            <!-- 左侧：印刷计时器 -->
+            <div class="timer-column">
+                <div class="timer-section">
+                    <h2 class="timer-title"><i class="fas fa-print"></i> 印刷计时器</h2>
+                    <div class="timer-display" id="print-timer">00:00:00</div>
+                    <div class="button-group">
+                        <button class="timer-btn start-btn" id="print-start"><i class="fas fa-play"></i> 开始</button>
+                        <button class="timer-btn record-btn" id="print-record"><i class="fas fa-flag"></i> 记录</button>
+                        <button class="timer-btn stop-btn" id="print-stop"><i class="fas fa-stop"></i> 结束</button>
+                        <button class="timer-btn reset-btn" id="print-reset"><i class="fas fa-redo"></i> 重置</button>
+                    </div>
+                    
+                    <div class="results">
+                        <div class="results-title"><i class="fas fa-list"></i> 计时结果</div>
+                        <div id="print-results" class="empty-space"></div>
+                    </div>
+                </div>
+                
+                <div class="calculation-section">
+                    <h2 class="timer-title"><i class="fas fa-calculator"></i> 计算印刷所需时间</h2>
+                    <div class="input-group">
+                        <div class="input-field">
+                            <label for="print-test-chars">请输入本次测试字数</label>
+                            <input type="number" id="print-test-chars" placeholder="输入测试字数">
+                        </div>
+                        <div class="input-field">
+                            <label for="print-simulate-chars">请输入模拟印刷字数</label>
+                            <input type="number" id="print-simulate-chars" placeholder="输入模拟字数">
+                        </div>
+                        <div class="input-field">
+                            <label for="print-simulate-times">请输入模拟印刷次数</label>
+                            <input type="number" id="print-simulate-times" placeholder="输入模拟次数">
+                        </div>
+                    </div>
+                    <div class="result-display" id="print-result-display">
+                        <div class="result-text" id="print-calculation-result">00:00:00</div>
+                        <div class="comparison-text" id="print-comparison"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：抄录计时器 -->
+            <div class="timer-column">
+                <div class="timer-section">
+                    <h2 class="timer-title"><i class="fas fa-pen"></i> 抄录计时器</h2>
+                    <div class="timer-display" id="transcribe-timer">00:00:00</div>
+                    <div class="button-group">
+                        <button class="timer-btn start-btn" id="transcribe-start"><i class="fas fa-play"></i> 开始</button>
+                        <button class="timer-btn record-btn" id="transcribe-record"><i class="fas fa-flag"></i> 记录</button>
+                        <button class="timer-btn stop-btn" id="transcribe-stop"><i class="fas fa-stop"></i> 结束</button>
+                        <button class="timer-btn reset-btn" id="transcribe-reset"><i class="fas fa-redo"></i> 重置</button>
+                    </div>
+                    
+                    <div class="results">
+                        <div class="results-title"><i class="fas fa-list"></i> 计时结果</div>
+                        <div id="transcribe-results" class="empty-space"></div>
+                    </div>
+                </div>
+                
+                <div class="calculation-section">
+                    <h2 class="timer-title"><i class="fas fa-calculator"></i> 计算抄录所需时间</h2>
+                    <div class="input-group">
+                        <div class="input-field">
+                            <label for="transcribe-test-chars">请输入本次测试字数</label>
+                            <input type="number" id="transcribe-test-chars" placeholder="输入测试字数">
+                        </div>
+                        <div class="input-field">
+                            <label for="transcribe-simulate-chars">请输入模拟抄录字数</label>
+                            <input type="number" id="transcribe-simulate-chars" placeholder="输入模拟字数">
+                        </div>
+                        <div class="input-field">
+                            <label for="transcribe-simulate-times">请输入模拟抄录次数</label>
+                            <input type="number" id="transcribe-simulate-times" placeholder="输入模拟次数">
+                        </div>
+                    </div>
+                    <div class="result-display" id="transcribe-result-display">
+                        <div class="result-text" id="transcribe-calculation-result">00:00:00</div>
+                        <div class="comparison-text" id="transcribe-comparison"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>印刷与抄录用时情况测试分析 &copy; 永吉县实验小学--王楠</p>
+        </footer>
+    </div>
+
+    <script>
+        // 计时器对象构造函数
+        function Timer(displayId, resultsId, calculationResultId, resultDisplayId, comparisonId, type) {
+            this.startTime = 0;
+            this.elapsedTime = 0;
+            this.timerInterval = null;
+            this.records = [];
+            this.isRunning = false;
+            this.type = type; // 'print' 或 'transcribe'
+            this.lastCalculatedResult = 0; // 存储最后一次计算结果（毫秒）
+            
+            this.display = document.getElementById(displayId);
+            this.resultsContainer = document.getElementById(resultsId);
+            this.calculationResult = document.getElementById(calculationResultId);
+            this.resultDisplay = document.getElementById(resultDisplayId);
+            this.comparisonText = document.getElementById(comparisonId);
+            
+            // 格式化时间函数
+            this.formatTime = function(milliseconds) {
+                const totalSeconds = Math.floor(milliseconds / 1000);
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+                
+                return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            };
+            
+            // 将时间字符串转换为毫秒数
+            this.timeToMilliseconds = function(timeStr) {
+                const parts = timeStr.split(':');
+                if (parts.length !== 3) return 0;
+                
+                const hours = parseInt(parts[0]) || 0;
+                const minutes = parseInt(parts[1]) || 0;
+                const seconds = parseInt(parts[2]) || 0;
+                
+                return (hours * 3600 + minutes * 60 + seconds) * 1000;
+            };
+            
+            // 向下取整格式化时间
+            this.formatTimeFloor = function(milliseconds) {
+                // 向下取整到秒
+                const totalSeconds = Math.floor(milliseconds / 1000);
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+                
+                return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            };
+            
+            // 更新显示时间
+            this.updateDisplay = function() {
+                this.display.textContent = this.formatTime(this.elapsedTime);
+            };
+            
+            // 开始计时
+            this.start = function() {
+                if (!this.isRunning) {
+                    this.startTime = Date.now() - this.elapsedTime;
+                    this.timerInterval = setInterval(() => {
+                        this.elapsedTime = Date.now() - this.startTime;
+                        this.updateDisplay();
+                    }, 10);
+                    this.isRunning = true;
+                    this.animateButton(document.getElementById(this.type + '-start'));
+                }
+            };
+            
+            // 记录时间
+            this.record = function() {
+                if (this.isRunning) {
+                    this.records.push(this.elapsedTime);
+                    this.updateResultsDisplay();
+                    this.animateButton(document.getElementById(this.type + '-record'));
+                }
+            };
+            
+            // 更新结果显示
+            this.updateResultsDisplay = function() {
+                this.resultsContainer.innerHTML = '';
+                
+                // 只显示最后5条记录
+                const startIndex = Math.max(0, this.records.length - 5);
+                const displayRecords = this.records.slice(startIndex);
+                
+                for (let i = 0; i < displayRecords.length; i++) {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'result-item fade-in';
+                    
+                    // 根据计时器类型和记录索引设置不同的提示信息
+                    let recordText = '';
+                    if (this.type === 'print') {
+                        if (startIndex + i === 0) {
+                            recordText = `检 字 排 版 时 间: ${this.formatTime(displayRecords[i])}`;
+                        } else {
+                            recordText = `第${startIndex + i}次刷墨拓印时间: ${this.formatTime(displayRecords[i])}`;
+                        }
+                    } else {
+                        recordText = `第${startIndex + i + 1}次手写抄录时间: ${this.formatTime(displayRecords[i])}`;
+                    }
+                    
+                    resultItem.textContent = recordText;
+                    this.resultsContainer.appendChild(resultItem);
+                }
+                
+                this.resultsContainer.scrollTop = this.resultsContainer.scrollHeight;
+            };
+            
+            // 停止计时
+            this.stop = function() {
+                if (this.isRunning) {
+                    clearInterval(this.timerInterval);
+                    this.isRunning = false;
+                    // 记录最后一次时间
+                    if (this.records.length === 0 || this.records[this.records.length - 1] !== this.elapsedTime) {
+                        this.records.push(this.elapsedTime);
+                        this.updateResultsDisplay();
+                    }
+                    this.animateButton(document.getElementById(this.type + '-stop'));
+                    
+                    // 计算结果
+                    this.calculateResult();
+                }
+            };
+            
+            // 重置计时器
+            this.reset = function() {
+                clearInterval(this.timerInterval);
+                this.elapsedTime = 0;
+                this.records = [];
+                this.isRunning = false;
+                this.lastCalculatedResult = 0;
+                this.updateDisplay();
+                this.resultsContainer.innerHTML = '';
+                this.calculationResult.textContent = '00:00:00';
+                
+                // 重置结果显示的样式
+                this.resultDisplay.className = 'result-display';
+                
+                this.comparisonText.textContent = '';
+                this.comparisonText.className = 'comparison-text';
+                this.animateButton(document.getElementById(this.type + '-reset'));
+                
+                // 重置后需要更新对比状态
+                if (this.type === 'print' && transcribeTimer) {
+                    transcribeTimer.compareResults();
+                } else if (printTimer) {
+                    printTimer.compareResults();
+                }
+            };
+            
+            // 按钮动画效果
+            this.animateButton = function(button) {
+                if (button) {
+                    button.classList.add('pulse');
+                    setTimeout(() => {
+                        button.classList.remove('pulse');
+                    }, 500);
+                }
+            };
+            
+            // 计算印刷结果
+            this.calculatePrintResult = function(testChars, simulateChars, simulateTimes) {
+                if (this.records.length < 2 || testChars <= 0 || simulateChars <= 0 || simulateTimes <= 0) {
+                    return 0;
+                }
+                
+                const firstRecord = this.records[0] / 1000; // 转换为秒
+                const lastRecord = this.records[this.records.length - 1] / 1000; // 转换为秒
+                const n = this.records.length;
+                
+                // 新公式: (B/A × Z) + [B/A × ((P-Z)/(N-1))] × C
+                const result = (simulateChars / testChars * firstRecord) + 
+                              (simulateChars / testChars * ((lastRecord - firstRecord) / (n - 1)) * simulateTimes);
+                
+                return result * 1000; // 转换为毫秒
+            };
+            
+            // 计算抄录结果
+            this.calculateTranscribeResult = function(testChars, simulateChars, simulateTimes) {
+                if (this.records.length === 0 || testChars <= 0 || simulateChars <= 0 || simulateTimes <= 0) {
+                    return 0;
+                }
+                
+                const lastRecord = this.records[this.records.length - 1] / 1000; // 转换为秒
+                const n = this.records.length;
+                
+                // 新公式: (B/A × (P/N) × C × 1.05^(N-1)
+                const result = (simulateChars / testChars) * (lastRecord / n) * simulateTimes * Math.pow(1.05, n-1);
+                
+                return result * 1000; // 转换为毫秒
+            };
+            
+            // 计算结果
+            this.calculateResult = function() {
+                let resultInMilliseconds = 0;
+                
+                if (this.type === 'print') {
+                    const testChars = parseInt(document.getElementById('print-test-chars').value) || 0;
+                    const simulateChars = parseInt(document.getElementById('print-simulate-chars').value) || 0;
+                    const simulateTimes = parseInt(document.getElementById('print-simulate-times').value) || 0;
+                    
+                    resultInMilliseconds = this.calculatePrintResult(testChars, simulateChars, simulateTimes);
+                    // 向下取整到秒
+                    const roundedResult = Math.floor(resultInMilliseconds / 1000) * 1000;
+                    const formattedResult = this.formatTime(roundedResult);
+                    this.calculationResult.textContent = formattedResult;
+                    this.lastCalculatedResult = roundedResult;
+                } else {
+                    const testChars = parseInt(document.getElementById('transcribe-test-chars').value) || 0;
+                    const simulateChars = parseInt(document.getElementById('transcribe-simulate-chars').value) || 0;
+                    const simulateTimes = parseInt(document.getElementById('transcribe-simulate-times').value) || 0;
+                    
+                    resultInMilliseconds = this.calculateTranscribeResult(testChars, simulateChars, simulateTimes);
+                    // 向下取整到秒
+                    const roundedResult = Math.floor(resultInMilliseconds / 1000) * 1000;
+                    const formattedResult = this.formatTime(roundedResult);
+                    this.calculationResult.textContent = formattedResult;
+                    this.lastCalculatedResult = roundedResult;
+                }
+                
+                // 比较结果
+                this.compareResults();
+            };
+            
+            // 比较结果
+            this.compareResults = function() {
+                // 获取当前计时器的结果（毫秒）
+                const currentResult = this.lastCalculatedResult;
+                
+                // 获取另一个计时器的结果（毫秒）
+                let otherResult = 0;
+                if (this.type === 'print') {
+                    otherResult = transcribeTimer.lastCalculatedResult;
+                } else {
+                    otherResult = printTimer.lastCalculatedResult;
+                }
+                
+                // 清除之前的比较类
+                this.resultDisplay.classList.remove('result-better', 'result-worse', 'result-equal');
+                this.comparisonText.className = 'comparison-text';
+                
+                // 检查两个计时器是否都有有效结果
+                const currentValid = currentResult > 0;
+                const otherValid = otherResult > 0;
+                
+                if (currentValid && otherValid) {
+                    // 两个结果都有效，进行比较
+                    if (currentResult < otherResult) {
+                        this.resultDisplay.classList.add('result-better');
+                        this.comparisonText.classList.add('better-text');
+                        // 时间差向下取整
+                        const timeDiff = Math.floor((otherResult - currentResult) / 1000) * 1000;
+                        this.comparisonText.textContent = '比对方快 ' + this.formatTimeFloor(timeDiff);
+                    } else if (currentResult > otherResult) {
+                        this.resultDisplay.classList.add('result-worse');
+                        this.comparisonText.classList.add('worse-text');
+                        // 时间差向下取整
+                        const timeDiff = Math.floor((currentResult - otherResult) / 1000) * 1000;
+                        this.comparisonText.textContent = '比对方慢 ' + this.formatTimeFloor(timeDiff);
+                    } else {
+                        this.resultDisplay.classList.add('result-equal');
+                        this.comparisonText.classList.add('equal-text');
+                        this.comparisonText.textContent = '用时相同';
+                    }
+                } else {
+                    // 任一结果无效，清除比较状态
+                    this.resultDisplay.className = 'result-display';
+                    this.comparisonText.textContent = '';
+                }
+            };
+        }
+
+        // 初始化计时器
+        const printTimer = new Timer(
+            'print-timer', 
+            'print-results', 
+            'print-calculation-result', 
+            'print-result-display',
+            'print-comparison',
+            'print'
+        );
+        
+        const transcribeTimer = new Timer(
+            'transcribe-timer', 
+            'transcribe-results', 
+            'transcribe-calculation-result', 
+            'transcribe-result-display',
+            'transcribe-comparison',
+            'transcribe'
+        );
+
+        // 设置事件监听器
+        document.getElementById('print-start').addEventListener('click', () => {
+            printTimer.start();
+        });
+        
+        document.getElementById('print-record').addEventListener('click', () => {
+            printTimer.record();
+        });
+        
+        document.getElementById('print-stop').addEventListener('click', () => {
+            printTimer.stop();
+        });
+        
+        document.getElementById('print-reset').addEventListener('click', () => {
+            printTimer.reset();
+        });
+        
+        document.getElementById('transcribe-start').addEventListener('click', () => {
+            transcribeTimer.start();
+        });
+        
+        document.getElementById('transcribe-record').addEventListener('click', () => {
+            transcribeTimer.record();
+        });
+        
+        document.getElementById('transcribe-stop').addEventListener('click', () => {
+            transcribeTimer.stop();
+        });
+        
+        document.getElementById('transcribe-reset').addEventListener('click', () => {
+            transcribeTimer.reset();
+        });
+
+        // 输入框变化时重新计算结果
+        const printInputs = ['print-test-chars', 'print-simulate-chars', 'print-simulate-times'];
+        printInputs.forEach(inputId => {
+            document.getElementById(inputId).addEventListener('input', () => {
+                if (printTimer.records.length > 0) {
+                    printTimer.calculateResult();
+                    // 同时更新抄录计时器的比较结果
+                    if (transcribeTimer.records.length > 0) {
+                        transcribeTimer.calculateResult();
+                    }
+                }
+            });
+        });
+
+        const transcribeInputs = ['transcribe-test-chars', 'transcribe-simulate-chars', 'transcribe-simulate-times'];
+        transcribeInputs.forEach(inputId => {
+            document.getElementById(inputId).addEventListener('input', () => {
+                if (transcribeTimer.records.length > 0) {
+                    transcribeTimer.calculateResult();
+                    // 同时更新印刷计时器的比较结果
+                    if (printTimer.records.length > 0) {
+                        printTimer.calculateResult();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
